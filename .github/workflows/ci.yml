@@ -1,0 +1,14 @@
+# Packagist picks up new tags through its GitHub hook; no release workflow needed.
+name: CI
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy: { matrix: { php: ['8.1', '8.3', '8.4'] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '${{ matrix.php }}', extensions: curl, coverage: none }
+      - run: php tests/run.php
+      - run: composer validate --strict
